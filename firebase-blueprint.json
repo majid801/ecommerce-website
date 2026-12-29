@@ -1,0 +1,314 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "Registered TezThela account profile, role, and wallet balance.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128 },
+        "email": { "type": "string", "maxLength": 200 },
+        "displayName": { "type": "string", "maxLength": 120 },
+        "phone": { "type": "string", "maxLength": 30 },
+        "role": { "type": "string", "enum": ["customer", "store_staff", "rider", "admin"] },
+        "assignedStoreId": { "type": "string", "maxLength": 64 },
+        "walletBalance": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "displayName", "role", "walletBalance", "createdAt", "updatedAt"]
+    },
+    "RoleAssignment": {
+      "title": "RoleAssignment",
+      "description": "Admin-assigned role mapping keyed by lowercase email slug.",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "maxLength": 200 },
+        "role": { "type": "string", "enum": ["customer", "store_staff", "rider", "admin"] },
+        "storeId": { "type": "string", "maxLength": 64 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["email", "role", "updatedAt"]
+    },
+    "Store": {
+      "title": "Store",
+      "description": "Local dark-store hub with delivery radius and hours.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64 },
+        "name": { "type": "string", "maxLength": 100 },
+        "nameHi": { "type": "string", "maxLength": 120 },
+        "area": { "type": "string", "maxLength": 100 },
+        "areaHi": { "type": "string", "maxLength": 120 },
+        "address": { "type": "string", "maxLength": 240 },
+        "lat": { "type": "number" },
+        "lng": { "type": "number" },
+        "radiusKm": { "type": "number" },
+        "openTime": { "type": "string", "maxLength": 16 },
+        "closeTime": { "type": "string", "maxLength": 16 },
+        "active": { "type": "boolean" },
+        "avgPackMinutes": { "type": "number" }
+      },
+      "required": ["id", "name", "area", "lat", "lng", "radiusKm", "openTime", "closeTime", "active"]
+    },
+    "Category": {
+      "title": "Category",
+      "description": "Grocery product category.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64 },
+        "name": { "type": "string", "maxLength": 80 },
+        "nameHi": { "type": "string", "maxLength": 100 },
+        "sortOrder": { "type": "number" },
+        "color": { "type": "string", "maxLength": 24 },
+        "svgType": { "type": "string", "maxLength": 48 }
+      },
+      "required": ["id", "name", "nameHi", "sortOrder", "svgType"]
+    },
+    "Product": {
+      "title": "Product",
+      "description": "Generic grocery SKU with per-store stock and shelf location.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64 },
+        "name": { "type": "string", "maxLength": 120 },
+        "nameHi": { "type": "string", "maxLength": 140 },
+        "categoryId": { "type": "string", "maxLength": 64 },
+        "packSize": { "type": "string", "maxLength": 48 },
+        "mrp": { "type": "number" },
+        "price": { "type": "number" },
+        "shelfLocation": { "type": "string", "maxLength": 24 },
+        "svgType": { "type": "string", "maxLength": 48 },
+        "active": { "type": "boolean" },
+        "bestSeller": { "type": "boolean" },
+        "stockByStore": { "type": "object" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "name", "nameHi", "categoryId", "packSize", "mrp", "price", "shelfLocation", "svgType", "active", "stockByStore"]
+    },
+    "Banner": {
+      "title": "Banner",
+      "description": "Promotional banner displayed on the customer home view.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64 },
+        "title": { "type": "string", "maxLength": 100 },
+        "titleHi": { "type": "string", "maxLength": 120 },
+        "subtitle": { "type": "string", "maxLength": 180 },
+        "subtitleHi": { "type": "string", "maxLength": 200 },
+        "couponCode": { "type": "string", "maxLength": 32 },
+        "active": { "type": "boolean" }
+      },
+      "required": ["id", "title", "subtitle", "active"]
+    },
+    "Coupon": {
+      "title": "Coupon",
+      "description": "Discount coupon validated during checkout.",
+      "type": "object",
+      "properties": {
+        "code": { "type": "string", "maxLength": 32, "pattern": "^[A-Z0-9_-]+$" },
+        "description": { "type": "string", "maxLength": 140 },
+        "descriptionHi": { "type": "string", "maxLength": 160 },
+        "type": { "type": "string", "enum": ["flat", "percent"] },
+        "value": { "type": "number" },
+        "minOrder": { "type": "number" },
+        "maxDiscount": { "type": "number" },
+        "singleUsePerUser": { "type": "boolean" },
+        "active": { "type": "boolean" },
+        "expiresAt": { "type": "string", "maxLength": 40 }
+      },
+      "required": ["code", "description", "type", "value", "minOrder", "maxDiscount", "active"]
+    },
+    "FeeSettings": {
+      "title": "FeeSettings",
+      "description": "Delivery, handling, small cart fees, and rider payout settings.",
+      "type": "object",
+      "properties": {
+        "deliveryFee": { "type": "number" },
+        "freeDeliveryAbove": { "type": "number" },
+        "handlingFee": { "type": "number" },
+        "smallCartFee": { "type": "number" },
+        "smallCartThreshold": { "type": "number" },
+        "riderBasePay": { "type": "number" },
+        "riderPerKmPay": { "type": "number" }
+      },
+      "required": ["deliveryFee", "freeDeliveryAbove", "handlingFee", "smallCartFee", "smallCartThreshold", "riderBasePay", "riderPerKmPay"]
+    },
+    "Address": {
+      "title": "Address",
+      "description": "Customer saved delivery address with map pin.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "label": { "type": "string", "maxLength": 40 },
+        "name": { "type": "string", "maxLength": 100 },
+        "phone": { "type": "string", "maxLength": 24 },
+        "line1": { "type": "string", "maxLength": 220 },
+        "note": { "type": "string", "maxLength": 200 },
+        "lat": { "type": "number" },
+        "lng": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "label", "name", "phone", "line1", "lat", "lng", "createdAt"]
+    },
+    "Order": {
+      "title": "Order",
+      "description": "Grocery delivery order connecting customer, store, and rider.",
+      "type": "object",
+      "properties": {
+        "orderNumber": { "type": "string", "maxLength": 32 },
+        "customerId": { "type": "string", "maxLength": 128 },
+        "customerName": { "type": "string", "maxLength": 100 },
+        "customerPhone": { "type": "string", "maxLength": 24 },
+        "storeId": { "type": "string", "maxLength": 64 },
+        "storeName": { "type": "string", "maxLength": 100 },
+        "status": { "type": "string", "enum": ["placed", "accepted", "packing", "ready", "picked_up", "delivered", "cancelled", "rejected"] },
+        "items": { "type": "array" },
+        "subtotal": { "type": "number" },
+        "deliveryFee": { "type": "number" },
+        "handlingFee": { "type": "number" },
+        "smallCartFee": { "type": "number" },
+        "couponCode": { "type": "string", "maxLength": 32 },
+        "couponDiscount": { "type": "number" },
+        "riderTip": { "type": "number" },
+        "total": { "type": "number" },
+        "savings": { "type": "number" },
+        "paymentMethod": { "type": "string", "enum": ["cod", "wallet", "demo_online"] },
+        "paymentStatus": { "type": "string", "enum": ["pending", "paid", "failed", "refunded"] },
+        "deliveryCode": { "type": "string", "maxLength": 8 },
+        "riderId": { "type": "string", "maxLength": 128 },
+        "riderName": { "type": "string", "maxLength": 100 },
+        "riderLat": { "type": "number" },
+        "riderLng": { "type": "number" },
+        "cashCollected": { "type": "boolean" },
+        "etaMinutes": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orderNumber", "customerId", "storeId", "status", "items", "total", "paymentMethod", "paymentStatus", "deliveryCode", "createdAt", "updatedAt"]
+    },
+    "OrderHistory": {
+      "title": "OrderHistory",
+      "description": "Audit trail entry for an order status change.",
+      "type": "object",
+      "properties": {
+        "status": { "type": "string", "maxLength": 32 },
+        "actorId": { "type": "string", "maxLength": 128 },
+        "actorRole": { "type": "string", "maxLength": 32 },
+        "actorName": { "type": "string", "maxLength": 100 },
+        "note": { "type": "string", "maxLength": 240 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["status", "actorId", "actorRole", "createdAt"]
+    },
+    "Rider": {
+      "title": "Rider",
+      "description": "Live rider status, GPS coordinates, and earnings summary.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "maxLength": 128 },
+        "name": { "type": "string", "maxLength": 100 },
+        "phone": { "type": "string", "maxLength": 24 },
+        "online": { "type": "boolean" },
+        "lat": { "type": "number" },
+        "lng": { "type": "number" },
+        "currentOrderId": { "type": "string", "maxLength": 128 },
+        "todayEarnings": { "type": "number" },
+        "weekEarnings": { "type": "number" },
+        "cashToHandOver": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "name", "online", "lat", "lng", "todayEarnings", "weekEarnings", "cashToHandOver", "updatedAt"]
+    },
+    "HelpRequest": {
+      "title": "HelpRequest",
+      "description": "Customer missing or damaged item refund request.",
+      "type": "object",
+      "properties": {
+        "orderId": { "type": "string", "maxLength": 128 },
+        "orderNumber": { "type": "string", "maxLength": 32 },
+        "customerId": { "type": "string", "maxLength": 128 },
+        "customerName": { "type": "string", "maxLength": 100 },
+        "issueType": { "type": "string", "enum": ["missing", "damaged", "wrong", "other"] },
+        "itemName": { "type": "string", "maxLength": 120 },
+        "requestedAmount": { "type": "number" },
+        "note": { "type": "string", "maxLength": 300 },
+        "status": { "type": "string", "enum": ["pending", "approved", "rejected"] },
+        "adminNote": { "type": "string", "maxLength": 240 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orderId", "orderNumber", "customerId", "issueType", "requestedAmount", "status", "createdAt"]
+    },
+    "AreaRequest": {
+      "title": "AreaRequest",
+      "description": "Out-of-zone delivery demand request submitted by customer.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "maxLength": 128 },
+        "areaText": { "type": "string", "maxLength": 180 },
+        "lat": { "type": "number" },
+        "lng": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "areaText", "lat", "lng", "createdAt"]
+    },
+    "DemoPayment": {
+      "title": "DemoPayment",
+      "description": "Simulated demo online payment attempt record (no real money).",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "maxLength": 128 },
+        "method": { "type": "string", "enum": ["upi", "card", "netbanking"] },
+        "amount": { "type": "number" },
+        "status": { "type": "string", "enum": ["success", "failed"] },
+        "ref": { "type": "string", "maxLength": 64 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "method", "amount", "status", "ref", "createdAt"]
+    },
+    "CouponRedemption": {
+      "title": "CouponRedemption",
+      "description": "Tracks single-use coupon redemption per user.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "maxLength": 128 },
+        "couponCode": { "type": "string", "maxLength": 32 },
+        "orderId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "couponCode", "orderId", "createdAt"]
+    },
+    "WalletTransaction": {
+      "title": "WalletTransaction",
+      "description": "Wallet credit or debit ledger entry.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "amount": { "type": "number" },
+        "type": { "type": "string", "enum": ["credit", "debit"] },
+        "reason": { "type": "string", "maxLength": 180 },
+        "orderId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "amount", "type", "reason", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": { "schema": { "$ref": "#/entities/User" }, "description": "User accounts and roles." },
+    "/users/{userId}/addresses/{addressId}": { "schema": { "$ref": "#/entities/Address" }, "description": "Saved customer addresses." },
+    "/users/{userId}/walletTransactions/{txId}": { "schema": { "$ref": "#/entities/WalletTransaction" }, "description": "Customer wallet ledger." },
+    "/roleAssignments/{emailKey}": { "schema": { "$ref": "#/entities/RoleAssignment" }, "description": "Admin role assignment lookup by email." },
+    "/stores/{storeId}": { "schema": { "$ref": "#/entities/Store" }, "description": "Local delivery hubs." },
+    "/categories/{categoryId}": { "schema": { "$ref": "#/entities/Category" }, "description": "12 product categories." },
+    "/products/{productId}": { "schema": { "$ref": "#/entities/Product" }, "description": "Product catalog with per-store stock." },
+    "/banners/{bannerId}": { "schema": { "$ref": "#/entities/Banner" }, "description": "Promotional home banners." },
+    "/coupons/{couponId}": { "schema": { "$ref": "#/entities/Coupon" }, "description": "Checkout discount coupons." },
+    "/settings/{settingId}": { "schema": { "$ref": "#/entities/FeeSettings" }, "description": "Platform fee settings." },
+    "/orders/{orderId}": { "schema": { "$ref": "#/entities/Order" }, "description": "Live delivery orders." },
+    "/orders/{orderId}/history/{historyId}": { "schema": { "$ref": "#/entities/OrderHistory" }, "description": "Order audit timeline." },
+    "/riders/{riderId}": { "schema": { "$ref": "#/entities/Rider" }, "description": "Rider live status and coordinates." },
+    "/helpRequests/{requestId}": { "schema": { "$ref": "#/entities/HelpRequest" }, "description": "Customer refund and issue requests." },
+    "/areaRequests/{requestId}": { "schema": { "$ref": "#/entities/AreaRequest" }, "description": "Waitlist requests outside delivery radius." },
+    "/demoPayments/{paymentId}": { "schema": { "$ref": "#/entities/DemoPayment" }, "description": "Demo online payment logs." },
+    "/couponRedemptions/{redemptionId}": { "schema": { "$ref": "#/entities/CouponRedemption" }, "description": "Prevents single-use coupon reuse." }
+  }
+}

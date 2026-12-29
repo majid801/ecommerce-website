@@ -1,0 +1,6 @@
+{
+  "name": "TezThela",
+  "description": "10-minute local grocery delivery suite featuring Customer Storefront, Store Packing App, Rider Delivery App, and Admin Panel powered by Firebase.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
